@@ -111,7 +111,7 @@ export function AiChatWidget() {
         // Server caps at 16 messages and uses the last 8.
         messages: next
           .slice(-16)
-          .map(({ role, content: c }) => ({ role, content: c })),
+          .map(({ role, content: c }) => ({ role, content: c.slice(0, 500) })),
       });
       setMessages((prev) => [
         ...prev,
