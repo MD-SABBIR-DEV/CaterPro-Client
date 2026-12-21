@@ -11,6 +11,7 @@ import { AuthDivider, AuthShell } from "@/components/auth/auth-shell";
 import { GoogleButton } from "@/components/auth/google-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { clearApiTokenCache } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { safeCallbackUrl } from "@/lib/callback-url";
 
@@ -42,6 +43,7 @@ export function LoginForm() {
       toast.error(error.message ?? "Login failed. Check your credentials.");
       return;
     }
+    clearApiTokenCache();
     toast.success("Welcome back to CaterPro.");
     router.push(callbackUrl);
     router.refresh();

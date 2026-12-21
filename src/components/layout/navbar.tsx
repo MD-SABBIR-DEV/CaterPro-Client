@@ -23,6 +23,7 @@ import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/ui/logo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { clearApiTokenCache } from "@/lib/api";
 import { signOut } from "@/lib/auth-client";
 import { navLinks, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -93,7 +94,9 @@ export function Navbar() {
   }, [pathname]);
 
   async function handleLogout() {
+    clearApiTokenCache();
     await signOut();
+    clearApiTokenCache();
     toast.success("Logged out. See you soon!");
     router.push("/");
     router.refresh();

@@ -57,6 +57,8 @@ function TimelineStepper({ booking }: { booking: Booking }) {
         {BOOKING_WORKFLOW.map((step, index) => {
           const reached = reachedAt.has(step.status) || index <= currentIndex;
           const isCurrent = step.status === booking.status;
+          const isDone =
+            reached && (!isCurrent || booking.status === "completed");
           return (
             <li
               key={step.status}
@@ -75,13 +77,14 @@ function TimelineStepper({ booking }: { booking: Booking }) {
               <span
                 className={cn(
                   "relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-2 ring-cream",
-                  reached
+                  isDone
                     ? "bg-sage text-white"
-                    : "bg-white text-charcoal/60 ring-1 ring-border",
-                  isCurrent && "bg-maroon text-cream",
+                    : isCurrent
+                      ? "bg-maroon text-cream"
+                      : "bg-white text-charcoal/60 ring-1 ring-border",
                 )}
               >
-                {reached && !isCurrent ? (
+                {isDone ? (
                   <Check className="h-4 w-4" aria-hidden />
                 ) : (
                   <span className="text-xs font-bold">{index + 1}</span>

@@ -16,6 +16,11 @@ let cachedToken: string | null = null;
 let cachedAt = 0;
 const TOKEN_CACHE_MS = 60_000;
 
+export function clearApiTokenCache() {
+  cachedToken = null;
+  cachedAt = 0;
+}
+
 async function getToken(forceFresh = false): Promise<string | null> {
   if (!forceFresh && cachedToken && Date.now() - cachedAt < TOKEN_CACHE_MS) {
     return cachedToken;
@@ -26,7 +31,7 @@ async function getToken(forceFresh = false): Promise<string | null> {
     cachedAt = Date.now();
     return cachedToken;
   } catch {
-    cachedToken = null;
+    clearApiTokenCache();
     return null;
   }
 }
@@ -60,7 +65,7 @@ async function request<T>(
 
   // On 401, fetch a fresh token once and retry (PROJECT_CONTEXT rule).
   if (res.status === 401 && !options.public && !retried) {
-    cachedToken = null;
+    clearApiTokenCache();
     return request<T>(path, options, true);
   }
 
@@ -76,7 +81,11 @@ async function request<T>(
       payload?.message ?? `Request failed (${res.status})`,
     );
   }
-  return (payload?.data ?? payload) as T;
+  return (
+    payload && Object.prototype.hasOwnProperty.call(payload, "data")
+      ? payload.data
+      : payload
+  ) as T;
 }
 
 export const api = {

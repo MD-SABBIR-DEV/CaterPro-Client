@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { clearApiTokenCache } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { safeCallbackUrl } from "@/lib/callback-url";
 
@@ -12,6 +13,7 @@ export function GoogleButton({ callbackUrl }: { callbackUrl?: string }) {
 
   async function handleGoogle() {
     setLoading(true);
+    clearApiTokenCache();
     const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: safeCallbackUrl(callbackUrl),

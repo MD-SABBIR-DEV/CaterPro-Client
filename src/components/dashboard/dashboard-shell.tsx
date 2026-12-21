@@ -15,6 +15,7 @@ import {
 import { NotificationsBell } from "@/components/dashboard/notifications-bell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { clearApiTokenCache } from "@/lib/api";
 import { signOut } from "@/lib/auth-client";
 import { cn, initials } from "@/lib/utils";
 import type { Role } from "@/types";
@@ -60,7 +61,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   async function handleLogout() {
+    clearApiTokenCache();
     await signOut();
+    clearApiTokenCache();
     toast.success("Logged out. See you soon!");
     router.push("/");
     router.refresh();

@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { authClient } from "@/lib/auth-client";
+import { clearApiTokenCache } from "@/lib/api";
 import type { Role } from "@/types";
 
 /**
@@ -12,6 +14,15 @@ export function useCurrentUser() {
   const { data, isPending, error, refetch } = authClient.useSession();
   const user = data?.user ?? null;
   const role = (user?.role as Role | undefined) ?? null;
+  const userId = user?.id ?? null;
+  const previousUserId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (previousUserId.current !== userId) {
+      clearApiTokenCache();
+      previousUserId.current = userId;
+    }
+  }, [userId]);
 
   return {
     user,
