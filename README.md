@@ -62,8 +62,9 @@ Next.js client; the Express API lives in the companion
 
 Next.js 15 (App Router) + TypeScript, Tailwind CSS, shadcn/ui
 (Radix primitives), Framer Motion, TanStack Query, react-hook-form
-+ zod, Recharts, sonner, lucide-react, BetterAuth (MongoDB adapter,
-Google login, JWT plugin with JWKS), MongoDB native driver.
+
+- zod, Recharts, sonner, lucide-react, BetterAuth (MongoDB adapter,
+  Google login, JWT plugin with JWKS), MongoDB native driver.
 
 ## NPM packages
 
@@ -84,15 +85,15 @@ Copy `.env.example` to `.env.local` and fill in your own values.
 Never commit `.env.local`. `NEXT_PUBLIC_*` values ship to the
 browser — never put a secret there; everything else is server-only.
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_API_URL` | Express API base, e.g. `http://localhost:5000/api` (production: live server URL + `/api`) |
-| `MONGODB_URI` | Atlas connection string incl. database name (same DB as server), server-only |
-| `BETTER_AUTH_SECRET` | Long random secret (32+ chars), server-only; production refuses to start without it |
-| `BETTER_AUTH_URL` | This app's own origin, e.g. `http://localhost:3000` (production: live client URL, no trailing slash) |
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID, server-only |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret, server-only |
-| `IMGBB_KEY` | ImgBB key for `/api/upload`, server-only |
+| Variable               | Purpose                                                                                              |
+| ---------------------- | ---------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`  | Express API base, e.g. `http://localhost:5000/api` (production: live server URL + `/api`)            |
+| `MONGODB_URI`          | Atlas connection string incl. database name (same DB as server), server-only                         |
+| `BETTER_AUTH_SECRET`   | Long random secret (32+ chars), server-only; production refuses to start without it                  |
+| `BETTER_AUTH_URL`      | This app's own origin, e.g. `http://localhost:3000` (production: live client URL, no trailing slash) |
+| `GOOGLE_CLIENT_ID`     | Google OAuth client ID, server-only                                                                  |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret, server-only                                                              |
+| `IMGBB_KEY`            | ImgBB key for `/api/upload`, server-only                                                             |
 
 Google authorized redirect URI:
 `http://localhost:3000/api/auth/callback/google` locally,
@@ -119,11 +120,11 @@ to admin; log out/in afterwards).
 
 ### Demo accounts
 
-| Email | Role | Password |
-| --- | --- | --- |
-| manager1@caterpro.com | manager | `CaterPro123` |
-| manager2@caterpro.com | manager | `CaterPro123` |
-| manager3@caterpro.com | manager | `CaterPro123` |
+| Email                  | Role     | Password      |
+| ---------------------- | -------- | ------------- |
+| manager1@caterpro.com  | manager  | `CaterPro123` |
+| manager2@caterpro.com  | manager  | `CaterPro123` |
+| manager3@caterpro.com  | manager  | `CaterPro123` |
 | customer1@caterpro.com | customer | `CaterPro123` |
 | customer2@caterpro.com | customer | `CaterPro123` |
 
@@ -138,13 +139,13 @@ The client talks to the Express API (`NEXT_PUBLIC_API_URL`) with a
 short-lived BetterAuth JWT as `Authorization: Bearer <token>`
 (cached 60s, refreshed once on 401). Main areas:
 
-| Area | Endpoints (under `/api`) |
-| --- | --- |
-| Public | `GET /packages`, `GET /packages/featured`, `GET /packages/:id`, `GET /categories`, `GET /reviews/latest`, `GET /packages/:id/reviews`, `POST /ai/chat` |
-| Auth/profile | `GET/PATCH /me` |
-| Customer | `POST /bookings`, `GET /bookings/my`, `GET /bookings/:id`, `PATCH /bookings/:id/cancel`, `POST /bookings/:id/report`, `POST /payments/init`, `GET /payments/my`, `GET /payments/status/:tranId`, `POST /reviews`, wishlist, `GET /customer/stats`, notifications |
-| Manager | `/manager/packages` CRUD, `GET /manager/bookings`, `PATCH /manager/bookings/:id/decision`, `GET /manager/events`, `PATCH /manager/events/:id/progress`, `GET /manager/payments`, `GET /manager/stats`, `PATCH /manager/profile` |
-| Admin | `GET /admin/stats`, `/admin/managers`, `/admin/customers`, `/admin/packages`, `/admin/categories`, `/admin/bookings`, `/admin/transactions` (+ refund) |
+| Area         | Endpoints (under `/api`)                                                                                                                                                                                                                                         |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public       | `GET /packages`, `GET /packages/featured`, `GET /packages/:id`, `GET /categories`, `GET /reviews/latest`, `GET /packages/:id/reviews`, `POST /ai/chat`                                                                                                           |
+| Auth/profile | `GET/PATCH /me`                                                                                                                                                                                                                                                  |
+| Customer     | `POST /bookings`, `GET /bookings/my`, `GET /bookings/:id`, `PATCH /bookings/:id/cancel`, `POST /bookings/:id/report`, `POST /payments/init`, `GET /payments/my`, `GET /payments/status/:tranId`, `POST /reviews`, wishlist, `GET /customer/stats`, notifications |
+| Manager      | `/manager/packages` CRUD, `GET /manager/bookings`, `PATCH /manager/bookings/:id/decision`, `GET /manager/events`, `PATCH /manager/events/:id/progress`, `GET /manager/payments`, `GET /manager/stats`, `PATCH /manager/profile`                                  |
+| Admin        | `GET /admin/stats`, `/admin/managers`, `/admin/customers`, `/admin/packages`, `/admin/categories`, `/admin/bookings`, `/admin/transactions` (+ refund)                                                                                                           |
 
 Auth endpoints themselves (`/api/auth/*`, incl. `/api/auth/jwks`)
 are served by this Next.js app via BetterAuth.
