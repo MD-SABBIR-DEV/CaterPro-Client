@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --maroon: #7a1f2b;
+  --gold: #e0a526;
+  --cream: #fbf6ee;
+  --charcoal: #1f1b1a;
+  --sage: #47624f;
+  --radius: 12px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 120px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-cream font-sans text-charcoal antialiased;
+  }
+  /* Step 16 AA: gold focus rings are only 2.0:1 on cream (< 3:1
+     non-text minimum). A cream+maroon double ring stays visible
+     on cream (maroon outer, 9.5:1) and on maroon sections
+     (cream inner, 9.5:1). !important beats component ring
+     utilities only while keyboard-focused. */
+  :focus-visible {
+    outline: none !important;
+    box-shadow:
+      0 0 0 2px #fbf6ee,
+      0 0 0 4px #7a1f2b !important;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.25em] text-gold-dark;
+  }
+  .hairline {
+    @apply h-px w-16 bg-gold;
+  }
+}
+
+/* Step 15 receipt: printing shows only the receipt sheet. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #booking-receipt,
+  #booking-receipt * {
+    visibility: visible;
+  }
+  #booking-receipt {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+  }
+}
