@@ -1,12 +1,14 @@
+// One shared MongoClient prevents Vercel from accumulating pools and closing
+// the MongoDB topology during authentication.
 import { MongoClient, type Db } from "mongodb";
 
 /**
- * Cached MongoClient for BetterAuth's adapter and server-side scripts.
- * The promise is cached on globalThis so Next.js hot reloads and
- * serverless invocations reuse one connection pool.
+ * Cache both the client and its connection promise on globalThis so Next.js
+ * hot reloads and serverless invocations reuse one connection pool.
  */
 const globalCache = globalThis as typeof globalThis & {
-  __caterproMongoClient?: Promise<MongoClient>;
+  __caterproMongoClientInstance?: MongoClient;
+  __caterproMongoClientPromise?: Promise<MongoClient>;
 };
 
 function connectionString(): string {
@@ -20,24 +22,40 @@ function connectionString(): string {
   return "mongodb://127.0.0.1:27017/caterpro";
 }
 
-export function getMongoClient(): Promise<MongoClient> {
-  if (!globalCache.__caterproMongoClient) {
-    const client = new MongoClient(connectionString(), {
-      maxPoolSize: 10,
-      serverSelectionTimeoutMS: 5000,
-    });
-    globalCache.__caterproMongoClient = client.connect().catch((error) => {
-      // A failed connect must not poison the cache forever.
-      globalCache.__caterproMongoClient = undefined;
-      throw error;
-    });
+function getMongoClientInstance(): MongoClient {
+  if (!globalCache.__caterproMongoClientInstance) {
+    globalCache.__caterproMongoClientInstance = new MongoClient(
+      connectionString(),
+      {
+        maxPoolSize: 10,
+        serverSelectionTimeoutMS: 5000,
+      },
+    );
   }
-  return globalCache.__caterproMongoClient;
+  return globalCache.__caterproMongoClientInstance;
 }
 
-/** Db handle without awaiting connect (driver connects lazily). */
+export function getMongoClient(): Promise<MongoClient> {
+  if (!globalCache.__caterproMongoClientPromise) {
+    const client = getMongoClientInstance();
+
+    const connectionPromise = client.connect().catch((error) => {
+      if (globalCache.__caterproMongoClientPromise === connectionPromise) {
+        globalCache.__caterproMongoClientPromise = undefined;
+        globalCache.__caterproMongoClientInstance = undefined;
+      }
+      throw error;
+    });
+    globalCache.__caterproMongoClientPromise = connectionPromise;
+  }
+  return globalCache.__caterproMongoClientPromise;
+}
+
+/** Db handle without awaiting connect for BetterAuth's synchronous adapter setup. */
 export function getDbSync(): Db {
-  return new MongoClient(connectionString()).db();
+  const client = getMongoClientInstance();
+  getMongoClient().catch(() => {});
+  return client.db();
 }
 
 export async function getDb(): Promise<Db> {
