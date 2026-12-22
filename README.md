@@ -1,9 +1,6 @@
 # CaterPro — Catering Service Management Platform (Client)
 
-> **Live URL:** _PASTE_LIVE_CLIENT_URL_HERE_ ← Sabbir: after deploying
-> (see `DEPLOY-CHECKLIST.md`), replace this placeholder with the live
-> client URL, e.g. `https://caterpro-client.vercel.app`, then commit
-> and push. Do not leave the placeholder in the submitted repo.
+> **Live URL:** [ https://caterpro-client-gilt.vercel.app ]
 
 CaterPro is a catering service management platform where customers
 discover and book catering packages, managers run their packages and
